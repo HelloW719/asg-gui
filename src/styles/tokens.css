@@ -52,8 +52,6 @@
   --danger: #ef7774;
   --success: #55d6a8;
   --tactical-signal: #5ad1c0;
-  --tactical-line: rgba(139, 225, 210, 0.2);
-  --tactical-line-soft: rgba(218, 239, 246, 0.1);
   --tactical-ghost: rgba(233, 240, 248, 0.08);
   --m3e-fallback-on-surface: #e9f0f8;
   --m3e-fallback-on-surface-variant: #b4c0ce;
@@ -230,8 +228,6 @@
   --danger: #a84f4b;
   --success: #26795f;
   --tactical-signal: #287f70;
-  --tactical-line: rgba(40, 127, 112, 0.2);
-  --tactical-line-soft: rgba(39, 57, 75, 0.11);
   --tactical-ghost: rgba(39, 57, 75, 0.08);
   --m3e-fallback-on-surface: #172332;
   --m3e-fallback-on-surface-variant: #4d5e70;
@@ -532,16 +528,6 @@
     transparent
   );
   --tactical-signal: var(--sage);
-  --tactical-line: color-mix(
-    in srgb,
-    var(--md-sys-color-primary, var(--m3e-fallback-primary)) 24%,
-    transparent
-  );
-  --tactical-line-soft: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface, var(--m3e-fallback-on-surface)) 11%,
-    transparent
-  );
   --tactical-ghost: color-mix(
     in srgb,
     var(--md-sys-color-on-surface, var(--m3e-fallback-on-surface)) 8%,

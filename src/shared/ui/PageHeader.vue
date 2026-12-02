@@ -35,6 +35,5 @@ defineProps<{
     <div v-if="$slots.actions" class="action-row">
       <slot name="actions" />
     </div>
-    <span class="page-header__baseline" aria-hidden="true" />
   </header>
 </template>

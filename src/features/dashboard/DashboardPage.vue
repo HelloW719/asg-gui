@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { RefreshCcw } from "@lucide/vue";
-import BaseButton from "@/shared/ui/BaseButton.vue";
 import ConfirmDialog from "@/shared/ui/ConfirmDialog.vue";
 import InlineNotice from "@/shared/ui/InlineNotice.vue";
-import PageHeader from "@/shared/ui/PageHeader.vue";
 import ServiceProbes from "./components/ServiceProbes.vue";
 import StatusOverview from "./components/StatusOverview.vue";
 import { useDashboard } from "./composables/useDashboard";
@@ -13,21 +10,6 @@ const dashboard = useDashboard();
 
 <template>
   <div class="page dashboard-page">
-    <PageHeader title="系统状态" index="01" label="STATUS">
-      <template #description>
-        <span class="path-copy status-hero__path">{{ dashboard.session.root }}</span>
-      </template>
-      <template #actions>
-        <BaseButton
-          :loading="dashboard.appStatus.statusPending.value"
-          @click="dashboard.appStatus.refresh"
-        >
-          <template #icon><RefreshCcw :size="16" /></template>
-          刷新状态
-        </BaseButton>
-      </template>
-    </PageHeader>
-
     <InlineNotice
       v-if="dashboard.actionError.value || dashboard.jobs.lastError"
       tone="error"
@@ -37,10 +19,6 @@ const dashboard = useDashboard();
     />
 
     <StatusOverview
-      :visual-state="dashboard.appStatus.visualState.value"
-      :status="dashboard.appStatus.status.value"
-      :online-count="dashboard.appStatus.serviceOnlineCount.value"
-      :pending="dashboard.appStatus.statusPending.value"
       :busy="dashboard.jobs.hasRunningOperation"
       @start="dashboard.runLifecycle('start')"
       @restart="dashboard.requestLifecycle('restart')"

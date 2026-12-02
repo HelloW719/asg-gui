@@ -73,7 +73,6 @@ async function expectReadableFloatingSurface(locator: Locator): Promise<void> {
 test("renders the desktop bridge requirement without overflow", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("当前是浏览器预览")).toBeVisible();
-  await expect(page.getByText("Agent Search Gateway")).toBeVisible();
   await expect(page.locator(".setup-orbit")).toHaveCSS(
     "animation-name",
     "setup-orbit-turn",
@@ -338,7 +337,7 @@ test("starts native window dragging from titlebar content only", async ({
 }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
 
   const dragInvocations = () =>
     page.evaluate(
@@ -349,7 +348,7 @@ test("starts native window dragging from titlebar content only", async ({
           ).length ?? 0,
     );
 
-  await page.locator(".app-titlebar__name").dispatchEvent("mousedown", {
+  await page.locator(".app-titlebar").dispatchEvent("mousedown", {
     button: 0,
     buttons: 1,
     detail: 1,
@@ -369,7 +368,7 @@ test("starts native window dragging from titlebar content only", async ({
 test("does not poll the stack status automatically", async ({ page }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(
@@ -401,7 +400,7 @@ test("renders a continuous squircle window without a border", async ({
 }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   expect(
     await page.evaluate(() => CSS.supports("corner-shape", "squircle")),
   ).toBe(true);
@@ -511,7 +510,6 @@ test("renders oversized edge-cropped route-code ghost marks without overflow", a
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
 
   for (const [route, title, ghostText] of [
-    ["/#/status", "系统状态", "STATUS"],
     ["/#/explore", "检索与抓取", "SEARCH"],
     ["/#/sources", "引擎与扩展", "SOURCES"],
   ] as const) {
@@ -552,38 +550,21 @@ test("renders oversized edge-cropped route-code ghost marks without overflow", a
   }
 });
 
-test("uses an architectural baseline instead of a scrollbar-like rail", async ({
-  page,
-}) => {
+test("omits decorative page baselines", async ({ page }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
-  await page.goto("/#/status");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
-
-  const baseline = page.locator(".page-header__baseline");
-  await expect(baseline).toHaveAttribute("aria-hidden", "true");
-  const metrics = await baseline.evaluate((element) => {
-    const bounds = element.getBoundingClientRect();
-    return {
-      width: bounds.width,
-      height: bounds.height,
-      headerBeforeContent: getComputedStyle(
-        element.closest(".page-header")!,
-        "::before",
-      ).content,
-    };
-  });
-
-  expect(metrics.width).toBeGreaterThan(metrics.height * 20);
-  expect(metrics.headerBeforeContent).toBe("none");
+  await page.goto("/#/explore");
+  await expect(
+    page.getByRole("heading", { name: "检索与抓取" }),
+  ).toBeVisible();
+  await expect(page.locator(".page-header__baseline")).toHaveCount(0);
   await expect(page.locator(".page-header__rail")).toHaveCount(0);
   await expect(page.locator(".page-header__signal")).toHaveCount(0);
-  await expect(page.locator(".page-header__context")).toHaveText("01 // STATUS");
 });
 
 test("uses the shared shape scale across feature surfaces", async ({ page }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
 
   const tokens = await page.locator("html").evaluate((element) => {
     const style = getComputedStyle(element);
@@ -622,7 +603,6 @@ test("uses the shared shape scale across feature surfaces", async ({ page }) => 
   await expectRadius(".service-board", "24px");
   await expectRadius(".service-card", "0px");
   await expectRadius(".service-card__icon", "14px");
-  await expectRadius(".status-pill", "999px");
 
   await page.getByRole("link", { name: "检索" }).click();
   await expect(page.getByRole("heading", { name: "检索与抓取" })).toBeVisible();
@@ -657,12 +637,10 @@ test("keeps operational text readable and progressive at minimum width", async (
 }) => {
   await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
 
   const fontSizes = await page.evaluate(() =>
     [
-      ".page-header p",
-      ".status-summary dt",
       ".service-card__label",
       ".service-card__meta dt",
       ".service-card__meta dd",
@@ -705,7 +683,7 @@ test.describe("dashboard fixture", () => {
     const size = test.info().project.name === "minimum-window" ? "minimum" : "dark";
     await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+    await expect(page.locator(".status-hero")).toBeVisible();
     await expect(page.getByText("稳定运行").first()).toBeVisible();
     await expect(page.getByText("Gateway", { exact: true })).toBeVisible();
     await expect(page.getByText("SearXNG", { exact: true })).toBeVisible();
@@ -745,10 +723,6 @@ test.describe("dashboard fixture", () => {
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await expect(page.getByRole("heading", { name: "重启整栈？" })).toBeHidden();
     await expect(page.locator(".glass-scene canvas")).toHaveCount(2);
-    await expect(page.locator(".status-pill svg")).toHaveCSS(
-      "animation-name",
-      "status-breathe",
-    );
     await expect(
       page.evaluate(() =>
         [...document.querySelectorAll("*")].filter((element) => {
@@ -774,7 +748,7 @@ test.describe("glass shell navigation", () => {
     const size = test.info().project.name === "minimum-window" ? "minimum" : "desktop";
     await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+    await expect(page.locator(".status-hero")).toBeVisible();
     await page.getByRole("link", { name: "检索" }).click();
     await expect(page.getByRole("heading", { name: "检索与抓取" })).toBeVisible();
     await expect(page.getByPlaceholder("输入问题、关键词或站点范围")).toBeVisible();
@@ -796,19 +770,12 @@ test.describe("reduced motion compatibility", () => {
   }) => {
     await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+    await expect(page.locator(".status-hero")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute(
       "data-reduced-motion",
       "true",
     );
     await expect(page.locator(".glass-scene canvas")).toHaveCount(2);
-    await expect
-      .poll(() =>
-        page.locator(".status-pill svg").evaluate((element) => {
-          return Number.parseFloat(getComputedStyle(element).animationDuration);
-        }),
-      )
-      .toBeLessThan(0.001);
     await expect
       .poll(() =>
         page.locator("m3e-button").first().evaluate((element) => {
@@ -827,7 +794,7 @@ test.describe("reduced transparency compatibility", () => {
   }) => {
     await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+    await expect(page.locator(".status-hero")).toBeVisible();
     await page.getByRole("link", { name: "设置" }).click();
 
     const reducedTransparency = page.getByRole("checkbox", {
@@ -1064,12 +1031,7 @@ test.describe("feature pages", () => {
   }) => {
     const size =
       test.info().project.name === "minimum-window" ? "minimum" : "desktop";
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
-    expect(
-      await page
-        .locator(".status-summary")
-        .evaluate((element) => getComputedStyle(element).backgroundColor),
-    ).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(page.locator(".status-hero")).toBeVisible();
 
     await page.getByRole("button", { name: "切换到浅色主题" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -1080,12 +1042,6 @@ test.describe("feature pages", () => {
           getComputedStyle(element).getPropertyValue("--surface-sunken").trim(),
         ),
     ).toBe("transparent");
-
-    await expectFlatLightSurface(page.locator(".status-summary"));
-    await expect(page.locator(".status-summary")).toHaveCSS(
-      "border-bottom-width",
-      "1px",
-    );
 
     await page.getByRole("link", { name: "检索" }).click();
     await expect(

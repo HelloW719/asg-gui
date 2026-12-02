@@ -2,7 +2,6 @@ import { computed, ref } from "vue";
 import { useAppStatus } from "@/app/useAppStatus";
 import { useAsgServices } from "@/app/useAsgServices";
 import { useJobsStore } from "@/stores/jobs";
-import { useSessionStore } from "@/stores/session";
 import type { LifecycleAction, ServiceProbe } from "@/types/cli";
 
 export interface DashboardServiceCard {
@@ -12,7 +11,6 @@ export interface DashboardServiceCard {
 }
 
 export function useDashboard() {
-  const session = useSessionStore();
   const appStatus = useAppStatus();
   const jobs = useJobsStore();
   const serviceClient = useAsgServices();
@@ -59,7 +57,6 @@ export function useDashboard() {
   }
 
   return {
-    session,
     appStatus,
     jobs,
     pendingAction,

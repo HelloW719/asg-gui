@@ -44,7 +44,7 @@ test("does not force the welcome wizard on startup", async ({ page }) => {
   await installMock(page, { onboardingCompleted: false });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "欢迎使用" }),
   ).toHaveCount(0);
@@ -106,7 +106,7 @@ test("auto-detects a fresh install and completes skippable steps", async ({
     .getByRole("button", { name: "完成并进入控制台", exact: true })
     .click();
 
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   expect((await readScenario(page)).onboardingCompleted).toBe(true);
   const commands = await page.evaluate(
     () =>
@@ -320,7 +320,7 @@ test("restarts once after installing an extension during onboarding", async ({
   await page
     .getByRole("button", { name: "完成、重启并进入控制台" })
     .click();
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
 
   const commands = await page.evaluate(
     () =>
@@ -373,7 +373,7 @@ test("keeps onboarding open when the final restart fails and allows retry", asyn
   await page
     .getByRole("button", { name: "完成、重启并进入控制台" })
     .click();
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   expect((await readScenario(page)).onboardingCompleted).toBe(true);
 });
 
@@ -393,7 +393,7 @@ test("falls back to manual installation selection when auto-detection misses", a
     page.getByRole("heading", { name: "连接你的 ASG 安装" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "选择 ASG 安装目录" }).click();
-  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(page.locator(".status-hero")).toBeVisible();
   expect((await readScenario(page)).root).toBe(
     "C:\\Custom\\agent_search_gateway",
   );
