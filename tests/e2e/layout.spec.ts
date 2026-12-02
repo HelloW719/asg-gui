@@ -728,7 +728,7 @@ test.describe("dashboard fixture", () => {
           return Boolean(filter && filter !== "none");
         }).length,
       ),
-    ).resolves.toBe(0);
+    ).resolves.toBe(1);
     await page.waitForTimeout(1600);
     await page.screenshot({ path: `test-results/dashboard-${size}.png`, fullPage: true });
     await page.getByRole("button", { name: "切换到浅色主题" }).click();

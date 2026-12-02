@@ -1,16 +1,22 @@
 .service-board {
   --m3e-card-padding: 6px;
   --m3e-card-shape: var(--radius-xl);
-  --m3e-filled-card-container-color: var(--surface-card-fill);
+  --m3e-filled-card-container-color: transparent;
 
   position: relative;
   display: block;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--surface-card-border);
+  border: 0;
   border-radius: var(--radius-xl);
-  background: var(--surface-card);
+  background: color-mix(
+    in srgb,
+    var(--background) 78%,
+    var(--surface-card-fill)
+  );
   box-shadow:
+    -14px -14px 32px -22px var(--button-sheen-strong),
+    18px 22px 44px -26px var(--glass-shadow),
     inset 1px 1px 0 var(--surface-card-highlight-top),
     inset -1px -1px 0 var(--surface-card-highlight-bottom);
   backdrop-filter: none;

@@ -156,9 +156,9 @@ stores -> services
   自定义状态，使 M3E 形变与新拟物内凹处于同一生命周期。浅色模式必须单独减弱
   按键受光、暗影和扩散范围，不得直接沿用深色模式的长尾阴影强度。系统窗口按钮
   保持平面。
-- 新拟物只适用于 `BaseButton` 和代表普通操作的图标按键。卡片、面板、列表、
-  dialog、导航项、tabs、segmented control、开关和输入框不得添加新拟物凸起、
-  凹槽或 pressed 外观，继续使用 M3E 颜色、玻璃表面、边框和状态层。
+- 新拟物只适用于 `BaseButton`、代表普通操作的图标按键和状态页服务板。其他卡片、
+  面板、列表、dialog、导航项、tabs、segmented control、开关和输入框不得添加新拟物
+  凸起、凹槽或 pressed 外观，继续使用 M3E 颜色、玻璃表面、边框和状态层。
 - 页面不得直接调用 `jobClient`、桌面任务接口或原始
   `jobs.execute` / `jobs.stream`。
 - ASG 命令应放入 `src/services/asg/*`，页面通过 `useAsgServices` 或功能组合式函数
@@ -182,11 +182,11 @@ stores -> services
   `m3e-theme` 直接放在 `body` 下覆盖透明窗口背景。
 - 所有交互动效优先引用 `--md-sys-motion-spring-*` 映射后的
   `--motion-*-spatial/effects` token；减少动态时必须同时关闭动画和过渡。
-- 服务状态区必须使用一个 `m3e-card` 承载连续玻璃表面，三张状态卡只作为内部
+- 服务状态区必须使用一个 `m3e-card` 承载连续新拟物表面，三张状态卡只作为内部
   语义分段和分隔，不得重新拆成三块独立厚重背景。
 - 保持四层结构：L1 背景与噪声、L2 ASCII 字符几何、L3 保留图层但暂时清空、
-  L4 染色与连续曲率边缘；L4 模糊目前临时关闭，恢复入口为
-  `--glass-backdrop-filter`。
+  L4 全屏模糊、染色与连续曲率边缘；唯一全屏 `backdrop-filter` 由
+  `--glass-backdrop-filter` 控制。
 - 页面结构只使用导航序号和幽灵标题；不得成为第二套内容背景或独立玻璃卡。
 - MD3/M3E 卡片结构与新拟物动作按键属于固定视觉契约；切角、硬边框和网格纹理
   只能用于外壳、导航和页头，不得套到卡片或按键上。
