@@ -10,7 +10,7 @@ export {
   setDesktopTheme,
   startCliJob,
 } from "./api";
-export { listenJobEvents, listenNavigate, listenQuitBlocked } from "./events";
+export { listenJobEvents, listenQuitBlocked } from "./events";
 export { chooseImageFile, openExternalUrl } from "./integration";
 export { jobClient, type RunningJob } from "./jobs";
 export {

@@ -44,7 +44,7 @@ export function visualStateDescription(state: VisualState): string {
     starting: "整栈正在启动，完成后会重新连接 MCP。",
     restarting: "整栈正在重启，当前 MCP 连接会短暂断开。",
     stable: "gateway、SearXNG 和 FlareSolverr 均可达。",
-    degraded: "部分服务不可达，请查看详情与日志。",
+    degraded: "部分服务不可达，请查看详情与服务状态。",
     failed: "supervisor 处于活动状态，但 gateway 无法访问。",
   }[state];
 }

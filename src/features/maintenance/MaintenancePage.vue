@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import {
   ArrowDownToLine,
-  CircleX,
   Download,
   RefreshCw,
   ShieldAlert,
-  Stethoscope,
 } from "@lucide/vue";
 import BaseButton from "@/shared/ui/BaseButton.vue";
 import ConfirmDialog from "@/shared/ui/ConfirmDialog.vue";
 import InlineNotice from "@/shared/ui/InlineNotice.vue";
 import PageHeader from "@/shared/ui/PageHeader.vue";
 import SelectField from "@/shared/ui/SelectField.vue";
-import DiagnosticReport from "./components/DiagnosticReport.vue";
 import MaintenanceActionCard from "./components/MaintenanceActionCard.vue";
 import { useMaintenance } from "./composables/useMaintenance";
 import type { AdFilterLevel } from "@/types/cli";
@@ -33,20 +30,10 @@ const adLevelOptions: ReadonlyArray<{
   <div class="page maintenance-page">
     <PageHeader
       title="维护"
-      index="06"
+      index="05"
       label="MAINTENANCE"
-      description="诊断、浏览器运行时、广告过滤和 ASG 自身更新。"
-    >
-      <template #actions>
-        <BaseButton
-          :disabled="maintenance.jobs.hasRunningOperation"
-          @click="maintenance.runDoctor"
-        >
-          <template #icon><RefreshCw :size="16" /></template>
-          重新诊断
-        </BaseButton>
-      </template>
-    </PageHeader>
+      description="浏览器运行时、广告过滤和 ASG 自身更新。"
+    />
 
     <InlineNotice
       v-if="maintenance.error.value"
@@ -65,31 +52,6 @@ const adLevelOptions: ReadonlyArray<{
 
     <div class="maintenance-workspace glass-surface">
       <section class="maintenance-grid">
-        <MaintenanceActionCard title="环境诊断">
-        <template #icon><Stethoscope :size="21" /></template>
-        <p v-if="!maintenance.doctorLoaded.value">
-          正在读取安装、Node、配置、端口与 supervisor 状态。
-        </p>
-        <template v-else>
-          <strong>
-            {{
-              maintenance.unhealthy.value.length === 0
-                ? "全部通过"
-                : `${maintenance.unhealthy.value.length} 项需要注意`
-            }}
-          </strong>
-          <ul v-if="maintenance.unhealthy.value.length" class="compact-list">
-            <li
-              v-for="check in maintenance.unhealthy.value.slice(0, 4)"
-              :key="check.name"
-            >
-              <CircleX :size="15" />
-              {{ check.name }}：{{ check.message ?? check.code }}
-            </li>
-          </ul>
-        </template>
-        </MaintenanceActionCard>
-
         <MaintenanceActionCard title="浏览器运行时">
         <template #icon><Download :size="21" /></template>
         <p v-if="maintenance.browser.value">
@@ -169,8 +131,6 @@ const adLevelOptions: ReadonlyArray<{
         </template>
         </MaintenanceActionCard>
       </section>
-
-      <DiagnosticReport :checks="maintenance.checks.value" />
     </div>
 
     <ConfirmDialog

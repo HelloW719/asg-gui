@@ -72,14 +72,11 @@ fn tray_image() -> Image<'static> {
     Image::new_owned(rgba, size, size)
 }
 
-fn show_main<R: Runtime>(app: &tauri::AppHandle<R>, route: Option<&str>) {
+fn show_main<R: Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
-    }
-    if let Some(route) = route {
-        let _ = app.emit("asg://navigate", route);
     }
 }
 
@@ -228,7 +225,7 @@ fn set_onboarding_completed(
 
 #[tauri::command]
 fn show_window(app: tauri::AppHandle) {
-    show_main(&app, None);
+    show_main(&app);
 }
 
 #[tauri::command]
@@ -241,7 +238,7 @@ fn hide_window(app: tauri::AppHandle) {
 #[tauri::command]
 async fn quit_gui(app: tauri::AppHandle, state: State<'_, DesktopState>) -> Result<(), String> {
     if let Some(job) = state.busy_job().await {
-        show_main(&app, None);
+        show_main(&app);
         let _ = app.emit(
             "asg://quit-blocked",
             json!({ "jobId": job, "message": "写操作尚未完成，暂时不能退出 GUI。" }),
@@ -294,9 +291,8 @@ pub fn run() {
             state_for_setup.hydrate(settings);
 
             let show = MenuItem::with_id(app, "show", "打开 ASG", true, None::<&str>)?;
-            let logs = MenuItem::with_id(app, "logs", "查看日志", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "退出 GUI", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show, &logs, &quit])?;
+            let menu = Menu::with_items(app, &[&show, &quit])?;
 
             let _tray = TrayIconBuilder::new()
                 .icon(tray_image())
@@ -304,15 +300,14 @@ pub fn run() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "show" => show_main(app, None),
-                    "logs" => show_main(app, Some("logs")),
+                    "show" => show_main(app),
                     "quit" => {
                         let state = app.state::<DesktopState>().inner().clone();
                         let quitting = state.quitting.clone();
                         let app = app.clone();
                         tauri::async_runtime::spawn(async move {
                             if state.is_busy().await {
-                                show_main(&app, None);
+                                show_main(&app);
                                 let _ = app.emit(
                                     "asg://quit-blocked",
                                     json!({ "message": "写操作尚未完成，暂时不能退出 GUI。" }),
@@ -333,14 +328,14 @@ pub fn run() {
                             ..
                         }
                     ) {
-                        show_main(tray.app_handle(), None);
+                        show_main(tray.app_handle());
                     } else if let TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
                         ..
                     } = event
                     {
-                        show_main(tray.app_handle(), None);
+                        show_main(tray.app_handle());
                     }
                 })
                 .build(app)?;

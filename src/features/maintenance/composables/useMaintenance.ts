@@ -1,10 +1,9 @@
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useAsgServices } from "@/app/useAsgServices";
 import { useJobsStore } from "@/stores/jobs";
 import type {
   AdFilterLevel,
   BrowserStatus,
-  DoctorCheck,
   UpdateCheckStatus,
 } from "@/types/cli";
 import {
@@ -15,8 +14,6 @@ import {
 export function useMaintenance() {
   const jobs = useJobsStore();
   const serviceClient = useAsgServices();
-  const checks = ref<DoctorCheck[]>([]);
-  const doctorLoaded = ref(false);
   const browser = ref<BrowserStatus | null>(null);
   const update = ref<UpdateCheckStatus | null>(null);
   const adLevel = ref<AdFilterLevel>("ads");
@@ -24,27 +21,15 @@ export function useMaintenance() {
   const success = ref<string | null>(null);
   const updateConfirm = ref(false);
 
-  const unhealthy = computed(() => checks.value.filter((check) => !check.ok));
-
   function setError(cause: unknown): void {
     error.value = cause instanceof Error ? cause.message : String(cause);
-  }
-
-  async function runDoctor(): Promise<void> {
-    error.value = null;
-    try {
-      checks.value = await serviceClient.maintenance.doctor();
-      doctorLoaded.value = true;
-    } catch (cause) {
-      setError(cause);
-    }
   }
 
   async function loadBrowser(): Promise<void> {
     try {
       browser.value = await serviceClient.maintenance.browserStatus();
     } catch {
-      // Optional browser diagnostics do not block the other cards.
+      // 浏览器状态读取失败不影响其他维护操作。
     }
   }
 
@@ -97,21 +82,17 @@ export function useMaintenance() {
   }
 
   onMounted(() => {
-    void Promise.all([runDoctor(), loadBrowser()]);
+    void loadBrowser();
   });
 
   return {
     jobs,
-    checks,
-    doctorLoaded,
     browser,
     update,
     adLevel,
     error,
     success,
     updateConfirm,
-    unhealthy,
-    runDoctor,
     installBrowser,
     updateAdlist,
     checkUpdate,

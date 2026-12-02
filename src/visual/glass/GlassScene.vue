@@ -14,13 +14,11 @@ const props = defineProps<{
 const root = ref<HTMLElement | null>(null);
 const motionCanvas = ref<HTMLCanvasElement | null>(null);
 const blurCanvas = ref<HTMLCanvasElement | null>(null);
-const particleCanvas = ref<HTMLCanvasElement | null>(null);
 
 useGlassSceneRenderer({
   root,
   motionCanvas,
   blurCanvas,
-  particleCanvas,
   visualState: () => props.visualState,
   theme: () => props.theme,
   reducedMotion: () => props.reducedMotion,
@@ -32,6 +30,5 @@ useGlassSceneRenderer({
   <div ref="root" class="glass-scene" aria-hidden="true">
     <canvas ref="motionCanvas" class="glass-scene__motion" />
     <canvas ref="blurCanvas" class="glass-scene__blur" />
-    <canvas ref="particleCanvas" class="glass-scene__particles" />
   </div>
 </template>

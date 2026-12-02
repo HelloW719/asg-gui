@@ -10,14 +10,6 @@ export async function listenJobEvents(
   });
 }
 
-export async function listenNavigate(
-  handler: (route: string) => void,
-): Promise<UnlistenFn> {
-  return listen<unknown>("asg://navigate", (event) => {
-    if (typeof event.payload === "string") handler(event.payload);
-  });
-}
-
 export async function listenQuitBlocked(
   handler: (payload: { message?: string; jobId?: string }) => void,
 ): Promise<UnlistenFn> {

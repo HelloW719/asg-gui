@@ -29,12 +29,6 @@ const router = createRouter({
       meta: { title: "来源" },
     },
     {
-      path: "/logs",
-      name: "logs",
-      component: () => import("@/features/logs/LogsPage.vue"),
-      meta: { title: "日志" },
-    },
-    {
       path: "/settings",
       name: "settings",
       component: () => import("@/features/settings/SettingsPage.vue"),

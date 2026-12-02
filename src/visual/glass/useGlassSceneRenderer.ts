@@ -8,7 +8,6 @@ import type { VisualState } from "@/types/cli";
 import type { GlassFrameRate } from "@/types/appearance";
 import { drawScene } from "./drawing";
 import { createShapeGeometry } from "./geometry";
-import { drawPointerTransient } from "./interaction";
 import {
   sceneStateForVisual,
   type ShapeParams,
@@ -28,7 +27,6 @@ interface GlassSceneRendererOptions {
   root: Ref<HTMLElement | null>;
   motionCanvas: Ref<HTMLCanvasElement | null>;
   blurCanvas: Ref<HTMLCanvasElement | null>;
-  particleCanvas: Ref<HTMLCanvasElement | null>;
   visualState: () => VisualState;
   theme: () => ThemeMode;
   reducedMotion: () => boolean;
@@ -37,84 +35,6 @@ interface GlassSceneRendererOptions {
 
 const DOWN_SAMPLE = 4;
 const MORPH_DURATION_MS = 1400;
-const BLUR_TARGET_PX = 36;
-const BLUR_ALPHA = 0.55;
-const EDGE_WARP_ZOOM = 1.028;
-const EDGE_WARP_ALPHA = 0.4;
-
-function paintEdgeMask(
-  context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-): void {
-  const band = Math.max(4, Math.round(Math.min(width, height) * 0.065));
-  context.clearRect(0, 0, width, height);
-
-  const fade = (
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-  ): CanvasGradient => {
-    const gradient = context.createLinearGradient(x0, y0, x1, y1);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.45, "rgba(255,255,255,0.72)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    return gradient;
-  };
-
-  const drawBand = (
-    gradient: CanvasGradient,
-    x: number,
-    y: number,
-    bandWidth: number,
-    bandHeight: number,
-  ) => {
-    context.fillStyle = gradient;
-    context.fillRect(x, y, bandWidth, bandHeight);
-  };
-
-  drawBand(fade(0, 0, 0, band), 0, 0, width, band);
-  drawBand(fade(0, height, 0, height - band), 0, height - band, width, band);
-  drawBand(fade(0, 0, band, 0), 0, 0, band, height);
-  drawBand(fade(width, 0, width - band, 0), width - band, 0, band, height);
-}
-
-function applyEdgeRefraction(
-  target: CanvasRenderingContext2D,
-  source: HTMLCanvasElement,
-  warp: HTMLCanvasElement,
-  mask: HTMLCanvasElement,
-): void {
-  const width = source.width;
-  const height = source.height;
-  const warpedWidth = width * EDGE_WARP_ZOOM;
-  const warpedHeight = height * EDGE_WARP_ZOOM;
-  const warpContext = warp.getContext("2d");
-  if (!warpContext) return;
-
-  warpContext.setTransform(1, 0, 0, 1, 0, 0);
-  warpContext.clearRect(0, 0, width, height);
-  warpContext.globalCompositeOperation = "source-over";
-  warpContext.imageSmoothingEnabled = true;
-  warpContext.imageSmoothingQuality = "high";
-  warpContext.drawImage(
-    source,
-    (width - warpedWidth) / 2,
-    (height - warpedHeight) / 2,
-    warpedWidth,
-    warpedHeight,
-  );
-
-  warpContext.globalCompositeOperation = "destination-in";
-  warpContext.drawImage(mask, 0, 0);
-  warpContext.globalCompositeOperation = "source-over";
-
-  target.save();
-  target.globalAlpha = EDGE_WARP_ALPHA;
-  target.drawImage(warp, 0, 0);
-  target.restore();
-}
 
 export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void {
   let animationFrame = 0;
@@ -159,28 +79,17 @@ export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void 
     const host = options.root.value;
     const output = options.motionCanvas.value;
     const blurredOutput = options.blurCanvas.value;
-    const particleOutput = options.particleCanvas.value;
-    if (!host || !output || !blurredOutput || !particleOutput) return;
+    if (!host || !output || !blurredOutput) return;
 
     const outputContext = output.getContext("2d");
     const blurredContext = blurredOutput.getContext("2d");
-    const particleContext = particleOutput.getContext("2d");
-    if (!outputContext || !blurredContext || !particleContext) return;
-
-    const downSampled = document.createElement("canvas");
-    const downContext = downSampled.getContext("2d");
-    const edgeWarp = document.createElement("canvas");
-    const edgeMask = document.createElement("canvas");
-    const edgeMaskContext = edgeMask.getContext("2d");
-    if (!downContext || !edgeMaskContext) return;
+    if (!outputContext || !blurredContext) return;
 
     const renderDpr = cappedDevicePixelRatio(window.devicePixelRatio || 1);
     let width = 1;
     let height = 1;
-    let blurUpscale = DOWN_SAMPLE * renderDpr;
     let lastSceneFrameAt = -1;
     let trackingWasVisible = false;
-    let particlesWereVisible = false;
     let lastAnimationFrameAt = -1;
     let cadenceStartedAt = -1;
     let cadenceFrameCount = 0;
@@ -200,23 +109,10 @@ export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void 
       output.style.width = `${width}px`;
       output.style.height = `${height}px`;
 
-      particleOutput.width = Math.round(width * renderDpr);
-      particleOutput.height = Math.round(height * renderDpr);
-      particleOutput.style.width = `${width}px`;
-      particleOutput.style.height = `${height}px`;
-
       blurredOutput.width = blurWidth;
       blurredOutput.height = blurHeight;
       blurredOutput.style.width = `${width}px`;
       blurredOutput.style.height = `${height}px`;
-      downSampled.width = blurWidth;
-      downSampled.height = blurHeight;
-      edgeWarp.width = blurWidth;
-      edgeWarp.height = blurHeight;
-      edgeMask.width = blurWidth;
-      edgeMask.height = blurHeight;
-      paintEdgeMask(edgeMaskContext, blurWidth, blurHeight);
-      blurUpscale = (width * renderDpr) / blurWidth;
       sceneDirty = true;
     };
 
@@ -240,37 +136,13 @@ export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void 
       });
     };
 
-    const drawBlurFrame = (now: number): void => {
-      const state = sceneState();
-      const shape = shapeAt(now);
-      const theme = options.theme();
-      const time = now * 0.001;
-      const geometry = createShapeGeometry(width, height, time, shape);
-      const blurWidth = blurredOutput.width;
-      const blurHeight = blurredOutput.height;
-      downContext.setTransform(1, 0, 0, 1, 0, 0);
-      downContext.clearRect(0, 0, blurWidth, blurHeight);
-      downContext.scale(blurWidth / width, blurHeight / height);
-      drawScene(downContext, width, height, now, {
-        state,
-        theme,
-        shape,
-        geometry,
-      });
-      downContext.setTransform(1, 0, 0, 1, 0, 0);
-
+    const drawBlurFrame = (): void => {
       blurredContext.setTransform(1, 0, 0, 1, 0, 0);
-      blurredContext.clearRect(0, 0, blurWidth, blurHeight);
-      blurredContext.filter = `blur(${Math.max(0.8, BLUR_TARGET_PX / blurUpscale)}px)`;
-      blurredContext.globalAlpha = BLUR_ALPHA;
-      blurredContext.drawImage(downSampled, 0, 0);
-      blurredContext.filter = "none";
-      blurredContext.globalAlpha = 1;
-      applyEdgeRefraction(
-        blurredContext,
-        blurredOutput,
-        edgeWarp,
-        edgeMask,
+      blurredContext.clearRect(
+        0,
+        0,
+        blurredOutput.width,
+        blurredOutput.height,
       );
     };
 
@@ -305,42 +177,16 @@ export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void 
       );
       const pointer = options.reducedMotion() ? null : pointerAt(now);
       const trackingVisible = pointer?.phase === "tracking";
-      const particlesVisible =
-        pointer?.phase === "gathering" || pointer?.phase === "dissolving";
 
       if (sceneDue) {
         drawMotionFrame(now, pointer);
-        drawBlurFrame(now);
+        drawBlurFrame();
         lastSceneFrameAt = now;
         sceneDirty = false;
       } else if (trackingVisible || trackingWasVisible) {
         drawMotionFrame(now, pointer);
       }
       trackingWasVisible = trackingVisible;
-
-      if (particlesVisible && pointer) {
-        particleContext.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
-        particleContext.clearRect(0, 0, width, height);
-        drawPointerTransient(
-          particleContext,
-          width,
-          height,
-          now * 0.001,
-          pointer,
-          shapeAt(now),
-          options.theme(),
-        );
-        particlesWereVisible = true;
-      } else if (particlesWereVisible) {
-        particleContext.setTransform(1, 0, 0, 1, 0, 0);
-        particleContext.clearRect(
-          0,
-          0,
-          particleOutput.width,
-          particleOutput.height,
-        );
-        particlesWereVisible = false;
-      }
 
       if (!options.reducedMotion()) {
         animationFrame = requestAnimationFrame(drawFrame);
@@ -357,7 +203,6 @@ export function useGlassSceneRenderer(options: GlassSceneRendererOptions): void 
       stopped = false;
       lastSceneFrameAt = -1;
       trackingWasVisible = false;
-      particlesWereVisible = false;
       lastAnimationFrameAt = -1;
       cadenceStartedAt = -1;
       cadenceFrameCount = 0;

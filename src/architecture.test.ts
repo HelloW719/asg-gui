@@ -64,10 +64,13 @@ describe("frontend architecture boundaries", () => {
   });
 
   it("resolves feature-relative modules against their owning slice", () => {
-    const sourcePath = "/src/features/logs/composables/useLogFeed.ts";
-    expect(featureName(sourcePath)).toBe("logs");
-    expect(resolveRelativeModule(sourcePath, "../components/LogConsole.vue")).toBe(
-      "/src/features/logs/components/LogConsole.vue",
+    const sourcePath =
+      "/src/features/maintenance/composables/useMaintenance.ts";
+    expect(featureName(sourcePath)).toBe("maintenance");
+    expect(
+      resolveRelativeModule(sourcePath, "../components/MaintenanceActionCard.vue"),
+    ).toBe(
+      "/src/features/maintenance/components/MaintenanceActionCard.vue",
     );
     expect(resolveRelativeModule(sourcePath, "../../settings/SettingsPage.vue")).toBe(
       "/src/features/settings/SettingsPage.vue",

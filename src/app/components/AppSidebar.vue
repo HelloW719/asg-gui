@@ -3,7 +3,6 @@ import {
   Activity,
   Blocks,
   Compass,
-  FileText,
   Settings2,
   Wrench,
 } from "@lucide/vue";
@@ -15,9 +14,8 @@ const items = [
   { to: "/status", label: "状态", sub: "STATUS", code: "01", icon: Activity },
   { to: "/explore", label: "检索", sub: "SEARCH", code: "02", icon: Compass },
   { to: "/sources", label: "来源", sub: "SOURCES", code: "03", icon: Blocks },
-  { to: "/logs", label: "日志", sub: "LOGS", code: "04", icon: FileText },
-  { to: "/settings", label: "设置", sub: "SETTINGS", code: "05", icon: Settings2 },
-  { to: "/maintenance", label: "维护", sub: "MAINTENANCE", code: "06", icon: Wrench },
+  { to: "/settings", label: "设置", sub: "SETTINGS", code: "04", icon: Settings2 },
+  { to: "/maintenance", label: "维护", sub: "MAINTENANCE", code: "05", icon: Wrench },
 ];
 
 const activePath = computed(() => route.path);

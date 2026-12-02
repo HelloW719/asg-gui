@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, watch } from "vue";
-import { inTauri, listenNavigate, listenQuitBlocked } from "../services/desktop";
+import { inTauri, listenQuitBlocked } from "../services/desktop";
 import {
   REDUCED_MOTION_QUERY,
   SYSTEM_THEME_QUERY,
@@ -10,7 +10,6 @@ import { useStatusStore } from "../stores/status";
 import { useAppStatus } from "./useAppStatus";
 
 interface AppBootstrapOptions {
-  onNavigate: (route: string) => void;
   onQuitBlocked: (message: string) => void;
 }
 
@@ -78,13 +77,6 @@ export function useAppBootstrap(options: AppBootstrapOptions): void {
 
     if (!inTauri) return;
 
-    cleanups.push(
-      await listenNavigate((route) => {
-        const destination =
-          route.replace(/^\/+/, "") === "logs" ? "/logs" : "/status";
-        options.onNavigate(destination);
-      }),
-    );
     cleanups.push(
       await listenQuitBlocked((payload) => {
         options.onQuitBlocked(

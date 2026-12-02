@@ -1,17 +1,14 @@
 /* Shared controls and form primitives */
-.content-card,
 .query-card,
 .settings-appearance,
 .settings-install,
 .config-group,
 .extension-editor,
-.diagnostic-table,
 .result-panel,
 .maintenance-card,
 .engine-card,
 .source-row,
-.setup-card,
-.log-console {
+.setup-card {
   position: relative;
   border-radius: var(--radius-lg);
 }

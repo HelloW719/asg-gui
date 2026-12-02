@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  POINTER_EXIT_DURATION_MS,
-  POINTER_GATHER_DURATION_MS,
-  easeParticleProgress,
-  normalizePointerPosition,
-  pointerPhaseProgress,
-} from "./pointer";
+import { normalizePointerPosition } from "./pointer";
 
 describe("glass pointer source", () => {
   const bounds = {
@@ -34,31 +28,5 @@ describe("glass pointer source", () => {
       y: 1,
       inside: false,
     });
-  });
-
-  it("finishes gathering and dissolving on their configured schedules", () => {
-    expect(
-      pointerPhaseProgress(
-        "gathering",
-        1000,
-        1000 + POINTER_GATHER_DURATION_MS / 2,
-      ),
-    ).toBeCloseTo(0.5);
-    expect(
-      pointerPhaseProgress("dissolving", 1000, 1000 + 120),
-    ).toBeCloseTo(120 / POINTER_EXIT_DURATION_MS);
-    expect(
-      pointerPhaseProgress(
-        "dissolving",
-        1000,
-        1000 + POINTER_EXIT_DURATION_MS,
-      ),
-    ).toBe(1);
-  });
-
-  it("uses smooth endpoints for particle motion", () => {
-    expect(easeParticleProgress(0)).toBe(0);
-    expect(easeParticleProgress(0.5)).toBe(0.5);
-    expect(easeParticleProgress(1)).toBe(1);
   });
 });

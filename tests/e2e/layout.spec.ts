@@ -623,7 +623,6 @@ test("uses the shared shape scale across feature surfaces", async ({ page }) => 
   await expectRadius(".service-card", "0px");
   await expectRadius(".service-card__icon", "14px");
   await expectRadius(".status-pill", "999px");
-  await expectRadius(".content-card", "18px");
 
   await page.getByRole("link", { name: "检索" }).click();
   await expect(page.getByRole("heading", { name: "检索与抓取" })).toBeVisible();
@@ -646,14 +645,8 @@ test("uses the shared shape scale across feature surfaces", async ({ page }) => 
   await expectRadius(".settings-workspace", "18px");
   await expectRadius(".config-search input", "10px");
 
-  await page.getByRole("link", { name: "日志", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "日志", exact: true })).toBeVisible();
-  await expectRadius(".logs-workspace", "18px");
-  await expectRadius(".log-console", "14px");
-  await expectRadius(".log-line", "8px");
-
   await page.getByRole("link", { name: "维护" }).click();
-  await expect(page.getByRole("heading", { name: "环境诊断" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "浏览器运行时" })).toBeVisible();
   await expectRadius(".maintenance-workspace", "18px");
   await expectRadius(".maintenance-grid", "14px");
   await expectRadius(".maintenance-card", "0px");
@@ -719,17 +712,9 @@ test.describe("dashboard fixture", () => {
     await expect(page.getByText("FlareSolverr", { exact: true })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "任务运行中" })).toBeHidden();
     await expect(page.locator("m3e-theme")).toHaveCount(1);
-    await expect(page.locator(".tactical-plane")).toHaveCount(1);
-    await expect(page.locator(".tactical-plane")).toHaveCSS(
-      "pointer-events",
-      "none",
-    );
-    await expect(page.locator(".tactical-plane")).toHaveCSS(
-      "backdrop-filter",
-      "none",
-    );
-    await expect(page.locator(".nav-item__index")).toHaveCount(6);
-    await expect(page.locator(".nav-item__copy small")).toHaveCount(6);
+    await expect(page.locator(".tactical-plane")).toHaveCount(0);
+    await expect(page.locator(".nav-item__index")).toHaveCount(5);
+    await expect(page.locator(".nav-item__copy small")).toHaveCount(5);
     await expect(page.getByRole("link", { name: "状态" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -759,7 +744,7 @@ test.describe("dashboard fixture", () => {
     await expect(page.getByRole("button", { name: "确认重启" })).toBeVisible();
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await expect(page.getByRole("heading", { name: "重启整栈？" })).toBeHidden();
-    await expect(page.locator(".glass-scene canvas")).toHaveCount(3);
+    await expect(page.locator(".glass-scene canvas")).toHaveCount(2);
     await expect(page.locator(".status-pill svg")).toHaveCSS(
       "animation-name",
       "status-breathe",
@@ -771,7 +756,7 @@ test.describe("dashboard fixture", () => {
           return Boolean(filter && filter !== "none");
         }).length,
       ),
-    ).resolves.toBe(1);
+    ).resolves.toBe(0);
     await page.waitForTimeout(1600);
     await page.screenshot({ path: `test-results/dashboard-${size}.png`, fullPage: true });
     await page.getByRole("button", { name: "切换到浅色主题" }).click();
@@ -780,108 +765,6 @@ test.describe("dashboard fixture", () => {
     await page.screenshot({ path: `test-results/dashboard-${size}-light.png`, fullPage: true });
   });
 
-  test("gathers particles into the glass scene and clears after returning", async ({
-    page,
-  }) => {
-    await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
-
-    const canvas = page.locator(".glass-scene__motion");
-    const particleCanvas = page.locator(".glass-scene__particles");
-    const bounds = await canvas.boundingBox();
-    expect(bounds).not.toBeNull();
-    if (!bounds) return;
-
-    const samplePixels = (points: Array<{ x: number; y: number }>) =>
-      canvas.evaluate((element, normalizedPoints) => {
-        const sceneCanvas = element as HTMLCanvasElement;
-        const context = sceneCanvas.getContext("2d");
-        if (!context) {
-          return normalizedPoints.map(() => [0, 0, 0, 0]);
-        }
-        return normalizedPoints.map((point) =>
-          Array.from(
-            context.getImageData(
-              Math.round(point.x * sceneCanvas.width),
-              Math.round(point.y * sceneCanvas.height),
-              1,
-              1,
-            ).data,
-          ),
-        );
-      }, points);
-
-    // 在缩窄布局中避开主几何扫过的区域，单独观察指针离场。
-    const point =
-      test.info().project.name === "minimum-window"
-        ? { x: 0.12, y: 0.34 }
-        : { x: 0.3, y: 0.34 };
-    const maxParticleAlpha = () =>
-      particleCanvas.evaluate((element) => {
-        const sceneCanvas = element as HTMLCanvasElement;
-        const context = sceneCanvas.getContext("2d");
-        if (!context) return 0;
-        const image = context.getImageData(
-          0,
-          0,
-          sceneCanvas.width,
-          sceneCanvas.height,
-        );
-        let maximum = 0;
-        for (let index = 3; index < image.data.length; index += 4) {
-          maximum = Math.max(maximum, image.data[index] ?? 0);
-        }
-        return maximum;
-      });
-
-    await page.mouse.move(
-      bounds.x + bounds.width * point.x,
-      bounds.y + bounds.height * point.y,
-    );
-    await expect.poll(maxParticleAlpha).toBeGreaterThan(0);
-    await expect
-      .poll(async () => {
-        const [pixel] = await samplePixels([point]);
-        return pixel?.[3] ?? 0;
-      })
-      .toBeGreaterThan(200);
-    const [tracking, geometryColor] = await samplePixels([
-      point,
-      { x: 0.75, y: 0.7 },
-    ]);
-    if (!tracking || !geometryColor) {
-      throw new Error("missing sampled pixel fixture");
-    }
-    const channelDelta = (index: number): number => {
-      const trackingValue = tracking[index];
-      const geometryValue = geometryColor[index];
-      if (trackingValue === undefined || geometryValue === undefined) {
-        throw new Error("sampled pixel is missing an RGBA channel");
-      }
-      return Math.abs(trackingValue - geometryValue);
-    };
-    expect(
-      Math.max(
-        channelDelta(0),
-        channelDelta(1),
-        channelDelta(2),
-      ),
-    ).toBeLessThanOrEqual(16);
-
-    await page.evaluate(() => {
-      window.dispatchEvent(new PointerEvent("pointerleave"));
-    });
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-    expect(await maxParticleAlpha()).toBeGreaterThan(0);
-    await page.waitForTimeout(760);
-    await expect.poll(maxParticleAlpha).toBe(0);
-  });
 });
 
 test.describe("glass shell navigation", () => {
@@ -896,7 +779,7 @@ test.describe("glass shell navigation", () => {
     await expect(page.getByRole("heading", { name: "检索与抓取" })).toBeVisible();
     await expect(page.getByPlaceholder("输入问题、关键词或站点范围")).toBeVisible();
     await expect(page.getByRole("heading", { name: "等待搜索结果" })).toBeVisible();
-    await expect(page.locator(".glass-scene canvas")).toHaveCount(3);
+    await expect(page.locator(".glass-scene canvas")).toHaveCount(2);
     await page.waitForTimeout(1600);
     await page.screenshot({ path: `test-results/explorer-${size}.png`, fullPage: true });
   });
@@ -918,7 +801,7 @@ test.describe("reduced motion compatibility", () => {
       "data-reduced-motion",
       "true",
     );
-    await expect(page.locator(".glass-scene canvas")).toHaveCount(3);
+    await expect(page.locator(".glass-scene canvas")).toHaveCount(2);
     await expect
       .poll(() =>
         page.locator(".status-pill svg").evaluate((element) => {
@@ -1145,28 +1028,14 @@ test.describe("feature pages", () => {
     await expect(page.locator("select")).toHaveCount(0);
   });
 
-  test("filters log entries through the extracted log feed", async ({ page }) => {
-    await page.getByRole("link", { name: "日志", exact: true }).click();
-    await expectIntegratedWorkspace(page, ".logs-workspace");
-    await expect(page.getByText("gateway listening on 127.0.0.1:3000")).toBeVisible();
-    const search = page.getByPlaceholder("筛选日志");
-    const searchField = page.locator(".log-toolbar .search-field");
-    await search.click();
-    await expect(search).toHaveCSS("outline-style", "none");
-    await expect(searchField).toHaveCSS("outline-style", "solid");
-    await expect(searchField).toHaveCSS("border-radius", "999px");
-    await search.fill("not-present");
-    await expect(page.getByText("暂无匹配日志", { exact: true })).toBeVisible();
-    await expect(
-      page.getByText("启动服务或开启实时跟随后，新内容会显示在这里。"),
-    ).toBeVisible();
-  });
-
-  test("runs maintenance diagnostics from the report components", async ({ page }) => {
+  test("renders maintenance actions for runtime, ad filtering and updates", async ({
+    page,
+  }) => {
     await page.getByRole("link", { name: "维护" }).click();
-    await expect(page.getByRole("heading", { name: "环境诊断" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "浏览器运行时" })).toBeVisible();
     await expectIntegratedWorkspace(page, ".maintenance-workspace");
-    await expect(page.getByRole("heading", { name: "检查项" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "广告过滤列表" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ASG 更新" })).toBeVisible();
 
     const adLevel = page.getByRole("combobox", {
       name: "广告过滤级别",
@@ -1187,8 +1056,7 @@ test.describe("feature pages", () => {
       .toBe(true);
     await page.keyboard.press("Escape");
 
-    await page.getByRole("button", { name: "重新诊断" }).click();
-    await expect(page.getByText("installation")).toBeVisible();
+    await expect(page.getByRole("button", { name: "检查更新" })).toBeVisible();
   });
 
   test("removes light-mode sunken surfaces across feature pages", async ({
@@ -1214,7 +1082,6 @@ test.describe("feature pages", () => {
     ).toBe("transparent");
 
     await expectFlatLightSurface(page.locator(".status-summary"));
-    await expectFlatLightSurface(page.locator(".log-preview__line").first());
     await expect(page.locator(".status-summary")).toHaveCSS(
       "border-bottom-width",
       "1px",
@@ -1254,10 +1121,6 @@ test.describe("feature pages", () => {
       fullPage: true,
     });
 
-    await page.getByRole("link", { name: "日志", exact: true }).click();
-    await expect(page.locator(".log-console")).toBeVisible();
-    await expectFlatLightSurface(page.locator(".log-console"));
-
     await page.getByRole("link", { name: "设置" }).click();
     await expect(
       page.getByRole("heading", { name: "主题与效果" }),
@@ -1267,11 +1130,11 @@ test.describe("feature pages", () => {
     await expectFlatLightSurface(page.locator(".config-groups"));
 
     await page.getByRole("link", { name: "维护" }).click();
-    await expect(page.getByRole("heading", { name: "环境诊断" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "浏览器运行时" })).toBeVisible();
     await expectFlatLightSurface(page.locator(".maintenance-grid"));
     await expectFlatLightSurface(page.locator(".maintenance-card").first());
     await expect(page.locator(".maintenance-card").nth(1)).toHaveCSS(
-      "border-top-width",
+      "border-left-width",
       "1px",
     );
     await page.screenshot({

@@ -23,7 +23,7 @@ test("rapid route and theme churn settles without runtime errors", async ({ page
   await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
 
   for (let cycle = 0; cycle < 4; cycle += 1) {
-    for (const name of ["检索", "来源", "日志", "设置", "维护", "状态"]) {
+    for (const name of ["检索", "来源", "设置", "维护", "状态"]) {
       await page.getByRole("link", { name, exact: true }).click();
     }
   }
@@ -43,58 +43,6 @@ test("rapid route and theme churn settles without runtime errors", async ({ page
         )?.scheme,
     ),
   ).toBe(true);
-  await expectNoHorizontalOverflow(page);
-  expect(errors).toEqual([]);
-});
-
-test("caps a high-rate log stream and announces through one throttled region", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
-  await installMock(page);
-  await page.goto("/#/logs");
-  await expect(page.getByRole("heading", { name: "日志", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "实时跟随" }).click();
-  await expect(page.getByRole("button", { name: "暂停跟随" })).toBeVisible();
-
-  const jobId = await page.evaluate(
-    () =>
-      (
-        window as typeof window & {
-          __TAURI_TEST_LAST_FOLLOW_JOB_ID__?: string;
-        }
-      ).__TAURI_TEST_LAST_FOLLOW_JOB_ID__,
-  );
-  expect(jobId).toBeTruthy();
-  await page.evaluate((activeJobId) => {
-    for (let index = 0; index < 2_200; index += 1) {
-      (
-        window as typeof window & {
-          __TAURI_TEST_EMIT__: (event: string, payload: unknown) => void;
-        }
-      ).__TAURI_TEST_EMIT__("asg://job", {
-        jobId: activeJobId,
-        kind: "stdout",
-        data: {
-          type: "event",
-          schema_version: 1,
-          event: "log",
-          service: "gateway",
-          line: `stress line ${index}`,
-        },
-      });
-    }
-  }, jobId);
-
-  await expect
-    .poll(() => page.locator(".log-line").count(), { timeout: 10_000 })
-    .toBe(2_000);
-  await expect(page.locator(".log-console")).not.toHaveAttribute("aria-live");
-  await expect(page.locator(".log-live-region")).toHaveAttribute(
-    "aria-live",
-    "polite",
-  );
   await expectNoHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });

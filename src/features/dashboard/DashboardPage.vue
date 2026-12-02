@@ -4,8 +4,6 @@ import BaseButton from "@/shared/ui/BaseButton.vue";
 import ConfirmDialog from "@/shared/ui/ConfirmDialog.vue";
 import InlineNotice from "@/shared/ui/InlineNotice.vue";
 import PageHeader from "@/shared/ui/PageHeader.vue";
-import DiagnosticsPanel from "./components/DiagnosticsPanel.vue";
-import RecentLogsPanel from "./components/RecentLogsPanel.vue";
 import ServiceProbes from "./components/ServiceProbes.vue";
 import StatusOverview from "./components/StatusOverview.vue";
 import { useDashboard } from "./composables/useDashboard";
@@ -50,16 +48,6 @@ const dashboard = useDashboard();
     />
 
     <ServiceProbes :services="dashboard.serviceCards.value" />
-
-    <div class="dashboard-columns">
-      <RecentLogsPanel :logs="dashboard.recentLogs.value" />
-      <DiagnosticsPanel
-        :checks="dashboard.doctorChecks.value"
-        :loaded="dashboard.diagnosticsLoaded.value"
-        :busy="dashboard.jobs.hasRunningOperation"
-        @run="dashboard.runDoctor"
-      />
-    </div>
 
     <ConfirmDialog
       :open="dashboard.pendingAction.value === 'restart'"

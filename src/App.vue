@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
 import { LoaderCircle } from "@lucide/vue";
 import { useAppBootstrap } from "@/app/useAppBootstrap";
 import { useAppStatus } from "@/app/useAppStatus";
@@ -17,7 +17,6 @@ const session = useSessionStore();
 const appearance = useAppearanceStore();
 const jobs = useJobsStore();
 const appStatus = useAppStatus();
-const router = useRouter();
 const route = useRoute();
 const quitBlockedMessage = ref<string | null>(null);
 
@@ -26,31 +25,7 @@ const showSidebar = computed(
   () => showShell.value && route.name !== "welcome",
 );
 
-watch(
-  () =>
-    [
-      session.hydrated,
-      session.rootValid,
-      session.onboardingCompleted,
-      route.name,
-    ] as const,
-  ([hydrated, rootValid, onboardingCompleted, routeName]) => {
-    if (
-      hydrated &&
-      rootValid &&
-      !onboardingCompleted &&
-      routeName !== "welcome"
-    ) {
-      void router.replace("/welcome");
-    }
-  },
-  { immediate: true },
-);
-
 useAppBootstrap({
-  onNavigate: (route) => {
-    void router.push(route);
-  },
   onQuitBlocked: (message) => {
     quitBlockedMessage.value = message;
   },
@@ -100,9 +75,7 @@ useAppBootstrap({
           <main class="app-content">
             <RouterView v-if="showShell" v-slot="{ Component }">
               <Transition name="page" mode="out-in">
-                <KeepAlive :include="['LogsPage']">
-                  <component :is="Component" />
-                </KeepAlive>
+                <component :is="Component" />
               </Transition>
             </RouterView>
             <SetupPage v-else />

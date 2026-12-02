@@ -3,20 +3,11 @@ export interface PointerPoint {
   y: number;
 }
 
-export type PointerPhase =
-  | "hidden"
-  | "gathering"
-  | "tracking"
-  | "dissolving";
+export type PointerPhase = "hidden" | "tracking";
 
 export interface PointerSample extends PointerPoint {
   active: boolean;
-  presence: number;
   phase: PointerPhase;
-  phaseProgress: number;
-  transitionStartedAt: number;
-  entryPoint: PointerPoint;
-  exitPoint: PointerPoint;
 }
 
 export interface PointerBounds {
@@ -30,39 +21,21 @@ export interface NormalizedPointer extends PointerPoint {
   inside: boolean;
 }
 
-export const POINTER_GATHER_DURATION_MS = 360;
-export const POINTER_EXIT_BURST_MS = 110;
-export const POINTER_EXIT_DURATION_MS = 700;
-
 const INITIAL_POINTER = { x: 0.62, y: 0.58 };
-const TRACKING_STARTED_AT = 0;
 
 let targetPointer = { ...INITIAL_POINTER };
 let smoothedPointer = { ...INITIAL_POINTER };
-let lastInsidePoint = { ...INITIAL_POINTER };
-let entryPoint = { ...INITIAL_POINTER };
-let exitPoint = { ...INITIAL_POINTER };
 let pointerActive = false;
 let pointerPhase: PointerPhase = "hidden";
-let phaseStartedAt = 0;
 let pointerUpdatedAt = 0;
 let cachedPointer: PointerSample = {
   ...smoothedPointer,
   active: false,
-  presence: 0,
   phase: "hidden",
-  phaseProgress: 0,
-  transitionStartedAt: 0,
-  entryPoint: { ...entryPoint },
-  exitPoint: { ...exitPoint },
 };
 
 function clampUnit(value: number): number {
   return Math.min(1, Math.max(0, value));
-}
-
-function clampProgress(value: number): number {
-  return clampUnit(value);
 }
 
 /** 把窗口坐标转换为玻璃表面内的归一化坐标。 */
@@ -82,25 +55,10 @@ export function normalizePointerPosition(
   };
 }
 
-/** 返回当前阶段在指定时间点的进度。 */
-export function pointerPhaseProgress(
-  phase: PointerPhase,
-  startedAt: number,
-  now: number,
-): number {
-  if (phase === "tracking") return 1;
-  if (phase === "hidden") return 0;
-  const duration =
-    phase === "gathering"
-      ? POINTER_GATHER_DURATION_MS
-      : POINTER_EXIT_DURATION_MS;
-  return clampProgress((now - startedAt) / duration);
-}
-
 /**
  * 在玻璃表面内监听指针；返回 cleanup。
  *
- * 离开边界时保留投影到边界上的坐标；窗口失焦和页面隐藏则从最后位置回流。
+ * 指针进入后直接进入跟随状态，离开窗口或失焦时立即隐藏。
  */
 export function installPointerSource(surface: HTMLElement | null): () => void {
   if (typeof window === "undefined") return () => {};
@@ -123,26 +81,18 @@ export function installPointerSource(surface: HTMLElement | null): () => void {
     };
   };
 
-  const beginGather = (position: PointerPoint, now: number) => {
+  const beginTrack = (position: PointerPoint) => {
     const wasInactive = !pointerActive;
     targetPointer = { ...position };
     if (wasInactive) smoothedPointer = { ...position };
-    lastInsidePoint = { ...position };
     pointerActive = true;
-
-    if (pointerPhase === "gathering" || pointerPhase === "tracking") return;
-    phaseStartedAt = now;
-    entryPoint = { ...position };
-    pointerPhase = "gathering";
+    pointerPhase = "tracking";
   };
 
-  const beginDissolve = (position: PointerPoint, now: number) => {
-    if (pointerPhase === "hidden" || pointerPhase === "dissolving") return;
+  const hidePointer = () => {
+    if (pointerPhase === "hidden") return;
     pointerActive = false;
-    smoothedPointer = { ...position };
-    exitPoint = { ...position };
-    phaseStartedAt = now;
-    pointerPhase = "dissolving";
+    pointerPhase = "hidden";
   };
 
   const move = (event: PointerEvent) => {
@@ -152,26 +102,26 @@ export function installPointerSource(surface: HTMLElement | null): () => void {
       currentBounds(),
     );
     if (!position.inside) {
-      beginDissolve(position, performance.now());
+      hidePointer();
       return;
     }
-    beginGather(position, performance.now());
+    beginTrack(position);
   };
 
   const leave = () => {
-    beginDissolve(lastInsidePoint, performance.now());
+    hidePointer();
   };
 
   const loseFocus = () => {
-    beginDissolve(lastInsidePoint, performance.now());
+    hidePointer();
   };
 
   const hidePage = () => {
-    if (document.visibilityState === "hidden") loseFocus();
+    if (document.visibilityState === "hidden") hidePointer();
   };
 
   const pointerOut = (event: PointerEvent) => {
-    if (!event.relatedTarget) leave();
+    if (!event.relatedTarget) hidePointer();
   };
 
   window.addEventListener("pointermove", move, { passive: true });
@@ -193,7 +143,7 @@ export function installPointerSource(surface: HTMLElement | null): () => void {
   };
 }
 
-/** 指数平滑跟随，同时推进颗粒汇聚与回流阶段。 */
+/** 指数平滑跟随，指针进入后直接处于跟踪状态。 */
 export function pointerAt(now: number): PointerSample {
   if (pointerUpdatedAt > 0 && now - pointerUpdatedAt < 0.5) {
     return cachedPointer;
@@ -212,44 +162,10 @@ export function pointerAt(now: number): PointerSample {
     y: smoothedPointer.y + (targetPointer.y - smoothedPointer.y) * ease,
   };
 
-  let phaseProgress = pointerPhaseProgress(
-    pointerPhase,
-    phaseStartedAt,
-    now,
-  );
-  if (pointerPhase === "gathering" && phaseProgress >= 1) {
-    pointerPhase = "tracking";
-    phaseStartedAt = TRACKING_STARTED_AT;
-    phaseProgress = 1;
-  } else if (pointerPhase === "dissolving" && phaseProgress >= 1) {
-    pointerPhase = "hidden";
-    phaseStartedAt = now;
-    phaseProgress = 0;
-  }
-
-  const presence =
-    pointerPhase === "tracking"
-      ? 1
-      : pointerPhase === "gathering"
-        ? phaseProgress
-        : pointerPhase === "dissolving"
-          ? 1 - phaseProgress
-          : 0;
   cachedPointer = {
     ...smoothedPointer,
     active: pointerActive,
-    presence,
     phase: pointerPhase,
-    phaseProgress,
-    transitionStartedAt: phaseStartedAt,
-    entryPoint: { ...entryPoint },
-    exitPoint: { ...exitPoint },
   };
   return cachedPointer;
-}
-
-/** 仅用于测试对阶段进度做确定性断言。 */
-export function easeParticleProgress(value: number): number {
-  const progress = clampProgress(value);
-  return progress * progress * (3 - 2 * progress);
 }

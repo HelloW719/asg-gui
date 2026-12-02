@@ -40,6 +40,16 @@ async function goToSecrets(
   await expect(page.getByRole("heading", { name: "补齐可选密钥" })).toBeVisible();
 }
 
+test("does not force the welcome wizard on startup", async ({ page }) => {
+  await installMock(page, { onboardingCompleted: false });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "欢迎使用" }),
+  ).toHaveCount(0);
+});
+
 test("auto-detects a fresh install and completes skippable steps", async ({
   page,
 }) => {
@@ -49,7 +59,7 @@ test("auto-detects a fresh install and completes skippable steps", async ({
     onboardingCompleted: false,
     detectedRoot: "C:\\Users\\fixture\\agent_search_gateway",
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
 
   await expect(page.getByRole("heading", { name: "欢迎使用" })).toBeVisible();
   await expect(
@@ -118,7 +128,7 @@ test("makes progress, optional steps, and the key queue explicit", async ({
   page,
 }) => {
   await installMock(page, { onboardingCompleted: false });
-  await page.goto("/");
+  await page.goto("/#/welcome");
 
   const steps = page.locator(".welcome-step-trigger");
   await expect(steps).toHaveCount(4);
@@ -143,7 +153,7 @@ test("makes progress, optional steps, and the key queue explicit", async ({
 
 test("removes welcome content surfaces in light mode", async ({ page }) => {
   await installMock(page, { onboardingCompleted: false });
-  await page.goto("/");
+  await page.goto("/#/welcome");
   await expect(page.getByRole("heading", { name: "欢迎使用" })).toBeVisible();
   await page.getByRole("button", { name: "切换到浅色主题" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -206,7 +216,7 @@ test("applies high search strength and selected reverse-image sources", async ({
   await installMock(page, {
     onboardingCompleted: false,
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
 
   await goToSecrets(page, /高.*再加入 SearXNG 扩展/);
   await page.getByRole("button", { name: "上一步" }).click();
@@ -239,7 +249,7 @@ test("keeps a failed secret input available", async ({ page }) => {
     onboardingCompleted: false,
     secretError: "密钥写入失败。",
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
   await goToSecrets(page);
 
   const input = page.getByPlaceholder("输入后仅通过 stdin 发送");
@@ -268,7 +278,7 @@ test("sets a missing SearXNG API key through the engine secret command", async (
       },
     ],
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
   await goToSecrets(page);
 
   await expect(page.getByText("exaapi API Key").first()).toBeVisible();
@@ -295,7 +305,7 @@ test("restarts once after installing an extension during onboarding", async ({
     onboardingCompleted: false,
     extensions: [],
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
   await goToSecrets(page);
   await page.getByRole("button", { name: "暂时跳过密钥" }).click();
 
@@ -332,7 +342,7 @@ test("keeps onboarding open when the final restart fails and allows retry", asyn
     extensions: [],
     restartError: "整栈重启失败。",
   });
-  await page.goto("/");
+  await page.goto("/#/welcome");
   await goToSecrets(page);
   await page.getByRole("button", { name: "暂时跳过密钥" }).click();
 
@@ -383,10 +393,10 @@ test("falls back to manual installation selection when auto-detection misses", a
     page.getByRole("heading", { name: "连接你的 ASG 安装" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "选择 ASG 安装目录" }).click();
-  await expect(page.getByRole("heading", { name: "欢迎使用" })).toBeVisible();
-  await expect(
-    page.getByText("C:\\Custom\\agent_search_gateway"),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "系统状态" })).toBeVisible();
+  expect((await readScenario(page)).root).toBe(
+    "C:\\Custom\\agent_search_gateway",
+  );
 });
 
 test("can reopen the welcome wizard from settings", async ({ page }) => {

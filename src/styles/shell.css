@@ -338,164 +338,6 @@ m3e-theme {
   z-index: 1;
 }
 
-.glass-scene__particles {
-  z-index: 2;
-}
-
-.tactical-plane {
-  --tactical-state: var(--tactical-signal);
-
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  border-radius: var(--window-radius);
-  corner-shape: squircle;
-  pointer-events: none;
-}
-
-.tactical-plane[data-visual-state="starting"],
-.tactical-plane[data-visual-state="restarting"] {
-  --tactical-state: var(--ochre);
-}
-
-.tactical-plane[data-visual-state="degraded"] {
-  --tactical-state: var(--ochre);
-}
-
-.tactical-plane[data-visual-state="failed"],
-.tactical-plane[data-visual-state="disconnected"] {
-  --tactical-state: var(--danger);
-}
-
-.tactical-plane__grid,
-.tactical-plane__plate,
-.tactical-plane__axis,
-.tactical-plane__scan {
-  position: absolute;
-  display: block;
-}
-
-.tactical-plane__grid {
-  inset: 0;
-  background-image:
-    linear-gradient(var(--tactical-grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--tactical-grid-minor) 1px, transparent 1px),
-    linear-gradient(var(--tactical-grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--tactical-grid-major) 1px, transparent 1px);
-  background-position:
-    -1px -1px,
-    -1px -1px,
-    -1px -1px,
-    -1px -1px;
-  background-size:
-    20px 20px,
-    20px 20px,
-    100px 100px,
-    100px 100px;
-  mask-image:
-    linear-gradient(90deg, transparent 3%, #000 20%, #000 88%, transparent 98%),
-    linear-gradient(180deg, transparent 2%, #000 18%, #000 84%, transparent 98%);
-  mask-composite: intersect;
-  opacity: 0.72;
-}
-
-.tactical-plane__plate {
-  opacity: 0.78;
-}
-
-.tactical-plane__plate--primary {
-  top: -8%;
-  right: -7%;
-  width: min(64vw, 920px);
-  height: 116%;
-  background:
-    linear-gradient(
-      145deg,
-      transparent 0 24%,
-      color-mix(in srgb, var(--tactical-state) 10%, transparent) 24% 57%,
-      transparent 57%
-    ),
-    linear-gradient(
-      145deg,
-      transparent 0 34%,
-      var(--tactical-plane-alt) 34% 78%,
-      transparent 78%
-    );
-  clip-path: polygon(42% 0, 100% 0, 100% 100%, 58% 100%, 28% 54%, 54% 54%);
-  transform: translate3d(0, 0, 0);
-}
-
-.tactical-plane__plate--secondary {
-  right: 16%;
-  bottom: -17%;
-  width: min(67vw, 980px);
-  height: 48%;
-  border-top: 1px solid
-    color-mix(in srgb, var(--tactical-state) 26%, transparent);
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 17px,
-      var(--tactical-line-soft) 17px 18px,
-      transparent 18px 34px
-    ),
-    linear-gradient(
-      180deg,
-      var(--tactical-plane),
-      transparent 72%
-    );
-  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%, 0 30%);
-  opacity: 0.42;
-}
-
-.tactical-plane__axis {
-  opacity: 0.42;
-}
-
-.tactical-plane__axis--x {
-  top: 18%;
-  right: 2.5%;
-  left: 17%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--tactical-line-soft) 20%,
-    var(--tactical-line) 72%,
-    transparent
-  );
-}
-
-.tactical-plane__axis--y {
-  top: 9%;
-  right: 18%;
-  bottom: 6%;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    var(--tactical-line-soft) 22%,
-    var(--tactical-line) 78%,
-    transparent
-  );
-}
-
-.tactical-plane__scan {
-  top: 9%;
-  bottom: 6%;
-  left: 17%;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    var(--tactical-scan) 20%,
-    var(--tactical-scan) 70%,
-    transparent
-  );
-  animation: tactical-scan 22s linear infinite;
-}
-
 .glass-frost-layer {
   position: absolute;
   inset: 0;
@@ -517,8 +359,8 @@ m3e-theme {
     inset 0 -9px 17px -7px rgba(0, 0, 0, 0.23),
     inset 0 -24px 38px -28px rgba(0, 0, 0, 0.16),
     inset -5px 0 13px -8px rgba(0, 0, 0, 0.16);
-  backdrop-filter: blur(var(--glass-blur-radius))
-    saturate(var(--glass-blur-saturation));
+  backdrop-filter: var(--glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--glass-backdrop-filter);
   pointer-events: none;
 }
 
@@ -855,7 +697,7 @@ m3e-theme {
   width: 64px;
   height: 4px;
   flex: 0 0 auto;
-  background: var(--tactical-state, var(--tactical-signal));
+  background: var(--tactical-signal);
   content: "";
 }
 
@@ -942,7 +784,7 @@ m3e-theme {
 .eyebrow::before {
   width: 24px;
   height: 1px;
-  background: var(--tactical-state, var(--tactical-signal));
+  background: var(--tactical-signal);
   content: "";
 }
 
@@ -1047,10 +889,6 @@ m3e-theme {
   backdrop-filter: none;
 }
 
-:root[data-reduced-transparency="true"] .tactical-plane__plate {
-  opacity: 0.54;
-}
-
 :root[data-reduced-motion="true"] *,
 :root[data-reduced-motion="true"] *::before,
 :root[data-reduced-motion="true"] *::after {
@@ -1069,16 +907,6 @@ m3e-theme {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-@keyframes tactical-scan {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(calc(100vw - 40%));
-  }
 }
 
 @media (max-width: 1120px) {
