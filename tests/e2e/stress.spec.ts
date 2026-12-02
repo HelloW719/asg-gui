@@ -20,7 +20,7 @@ test("rapid route and theme churn settles without runtime errors", async ({ page
   });
   await installMock(page);
   await page.goto("/");
-  await expect(page.locator(".status-hero")).toBeVisible();
+  await expect(page.locator(".dashboard-page")).toBeVisible();
 
   for (let cycle = 0; cycle < 4; cycle += 1) {
     for (const name of ["检索", "来源", "设置", "维护", "状态"]) {
@@ -31,7 +31,7 @@ test("rapid route and theme churn settles without runtime errors", async ({ page
     await page.getByRole("button", { name: /切换到.+主题/ }).click();
   }
 
-  await expect(page.locator(".status-hero")).toBeVisible();
+  await expect(page.locator(".dashboard-page")).toBeVisible();
   expect(
     await page.evaluate(
       () =>

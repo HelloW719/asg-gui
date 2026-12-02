@@ -6,6 +6,7 @@ import { useAppBootstrap } from "@/app/useAppBootstrap";
 import { useAppStatus } from "@/app/useAppStatus";
 import AppSidebar from "@/app/components/AppSidebar.vue";
 import AppTitleBar from "@/app/components/AppTitleBar.vue";
+import StackControls from "@/app/components/StackControls.vue";
 import InlineNotice from "@/shared/ui/InlineNotice.vue";
 import GlassShell from "@/visual/glass/GlassShell.vue";
 import SetupPage from "@/features/setup/SetupPage.vue";
@@ -71,7 +72,11 @@ useAppBootstrap({
           class="app-workspace"
           :class="{ 'app-workspace--welcome': !showSidebar }"
         >
-          <AppSidebar v-if="showSidebar" />
+          <AppSidebar v-if="showSidebar">
+            <template #controls>
+              <StackControls />
+            </template>
+          </AppSidebar>
           <main class="app-content">
             <RouterView v-if="showShell" v-slot="{ Component }">
               <Transition name="page" mode="out-in">

@@ -51,10 +51,8 @@ const activePath = computed(() => route.path);
         <small>{{ item.sub }}</small>
       </span>
     </RouterLink>
-    <div class="app-sidebar__footer">
-      <span class="app-sidebar__signal" />
-      <span>通过 ASG CLI 工作</span>
+    <div class="app-sidebar__controls">
+      <slot name="controls" />
     </div>
   </nav>
 </template>
-

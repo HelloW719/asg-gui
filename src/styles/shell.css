@@ -195,24 +195,60 @@ m3e-theme {
   content: "";
 }
 
-.app-sidebar__footer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.app-sidebar__controls {
+  display: grid;
   margin-top: auto;
-  padding: var(--space-3);
-  color: var(--text-faint);
-  font-size: var(--type-xs);
-  line-height: var(--line-compact);
+  padding: 8px 6px 4px;
 }
 
-.app-sidebar__signal {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
+.stack-controls {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.stack-controls__buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stack-controls__action {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding-left: calc(var(--space-2) + var(--space-3) + 3px);
+  cursor: pointer;
+}
+
+.stack-controls__label {
+  color: var(--text-soft);
+  font-size: var(--type-sm);
+  white-space: nowrap;
+}
+
+.stack-controls .button {
+  --m3e-button-small-leading-space: 0px;
+  --m3e-button-small-trailing-space: 0px;
+  --m3e-button-small-icon-label-space: 0px;
+  --m3e-button-small-container-height: 40px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   border-radius: 50%;
-  background: var(--sage);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sage) 13%, transparent);
+  padding: 0;
+}
+
+.stack-controls__error {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  color: var(--danger);
+  font-size: var(--type-xs);
+  line-height: 1.35;
+  cursor: pointer;
 }
 
 .app-content {
@@ -526,24 +562,6 @@ m3e-theme {
   display: block;
 }
 
-.app-sidebar__footer {
-  color: var(--text-faint);
-}
-
-.app-sidebar__footer > span:last-child {
-  display: grid;
-  gap: 2px;
-}
-
-.app-sidebar__signal {
-  border-radius: 0;
-  background: var(--success);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--success) 10%, transparent),
-    0 0 14px color-mix(in srgb, var(--success) 18%, transparent);
-  transform: rotate(45deg);
-}
-
 .app-content {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--text-faint) 22%, transparent)
@@ -787,8 +805,8 @@ m3e-theme {
   .app-workspace { grid-template-columns: 72px minmax(0, 1fr); }
   .app-workspace--welcome { grid-template-columns: minmax(0, 1fr); }
   .app-sidebar { padding-inline: 8px; }
+  .app-sidebar__controls { padding-inline: 0; }
   .app-sidebar__label,
-  .app-sidebar__footer,
   .nav-item__index,
   .nav-item__copy {
     display: none;
@@ -796,6 +814,20 @@ m3e-theme {
   .nav-item {
     justify-content: center;
     padding-inline: 0;
+  }
+  .stack-controls .button {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .stack-controls__label {
+    display: none;
+  }
+  .stack-controls__buttons {
+    align-items: center;
+  }
+  .stack-controls__action {
+    justify-content: center;
+    padding-left: 0;
   }
 }
 
