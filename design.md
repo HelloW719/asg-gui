@@ -183,7 +183,7 @@ light:
 | `--glass-highlight` | 面板顶部受光，来自 `on-surface`。 |
 | `--glass-shadow` | 轻量外投影，来自 `shadow`。 |
 | `--surface-card` | 深色跟随 `surface-container`；浅色固定使用修改前的中性白灰琉璃渐变。 |
-| `--surface-card-fill` | 不支持渐变的自定义组件使用的纯色填充；浅色与服务板保持同一中性白灰琉璃色。 |
+| `--surface-card-fill` | 不支持渐变的自定义组件使用的纯色填充。 |
 | `--surface-card-border` | 深色跟随 `outline-variant`；浅色固定使用 `rgba(42, 91, 93, 0.16)`。 |
 | `--surface-card-highlight-*` | 玻璃卡片与内容面板的内沿高光和暗边，只表达玻璃边缘，不构成新拟物凸起。 |
 | `--surface-card-divider` | 同一块面板内部的语义分隔；浅色使用 `rgba(42, 91, 93, 0.13)`。 |
@@ -212,8 +212,8 @@ light:
 --surface-card-divider: rgba(42, 91, 93, 0.13);
 ```
 
-服务板内部的 `--m3e-filled-card-container-color` 在浅色模式同样使用
-`rgba(232, 244, 245, 0.18)`。
+服务板内部使用透明容器色，只由按钮新拟物 token 表达受光与投影；减少透明时仍回落
+到不透明的 `--md-sys-color-surface-container-high` 表面。
 
 ### 2.3 状态标记 token
 
@@ -366,7 +366,8 @@ secondary 或 error 容器填色。按键容器保持透明，以显示父组件
 ### 7.2 面板与服务板
 
 - 状态页服务板由一个 `m3e-card` 承载连续新拟物表面，三张服务卡只做内部语义分段；
-  使用按钮受光与语义阴影 token 形成柔和外凸，浅色模式减弱强度。
+  使用与 `BaseButton` 相同的透明表面和 `--button-raised-shadow` token，再按板面
+  尺寸叠加一层柔和受光与语义外投影，浅色模式随按钮 token 一同减弱强度。
 - 一个连续数据集合使用一个外层面板；工具栏、表头、行和编辑区只做内部结构。
 - `.glass-surface` 只做染色、边界、内高光，不得添加 backdrop blur。
 - 浮层使用 `--glass-bg-strong`；页面内容使用 `--surface-card`。

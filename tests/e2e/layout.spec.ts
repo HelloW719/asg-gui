@@ -640,7 +640,6 @@ test("keeps operational text readable and progressive at minimum width", async (
 
   const fontSizes = await page.evaluate(() =>
     [
-      ".service-card__label",
       ".service-card__meta dt",
       ".service-card__meta dd",
     ].map((selector) =>

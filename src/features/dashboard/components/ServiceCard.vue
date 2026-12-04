@@ -45,7 +45,6 @@ const uptimeText = computed(() => {
       </span>
       <div class="service-card__identity">
         <h3>{{ displayName }}</h3>
-        <span class="service-card__label">{{ name }}</span>
       </div>
       <span class="service-card__state" role="status">
         <CircleCheck v-if="probe.up" :size="16" :stroke-width="2" />

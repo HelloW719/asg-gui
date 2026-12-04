@@ -9,16 +9,15 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-xl);
-  background: color-mix(
-    in srgb,
-    var(--background) 78%,
-    var(--surface-card-fill)
-  );
+  background: transparent;
   box-shadow:
-    -14px -14px 32px -22px var(--button-sheen-strong),
-    18px 22px 44px -26px var(--glass-shadow),
-    inset 1px 1px 0 var(--surface-card-highlight-top),
-    inset -1px -1px 0 var(--surface-card-highlight-bottom);
+    var(--button-raised-shadow),
+    -8px -8px 24px -6px var(--button-sheen-strong),
+    0 20px 40px -16px color-mix(
+      in srgb,
+      var(--md-sys-color-shadow, #000) 44%,
+      transparent
+    );
   backdrop-filter: none;
 }
 
@@ -89,19 +88,6 @@
 .service-card__identity {
   min-width: 0;
   padding-top: 1px;
-}
-
-.service-card__label {
-  display: block;
-  overflow: hidden;
-  margin-top: 2px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--type-xs);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-text);
-  line-height: var(--line-compact);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .service-card__heading h3 {
