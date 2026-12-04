@@ -72,7 +72,7 @@
       rgba(2, 8, 16, 0.045)
     );
   --glass-tint-alpha: 0.55;
-  --glass-blur-radius: 4px;
+  --glass-blur-radius: 10px;
   --glass-blur-saturation: 1.3;
   /* L4 全屏模糊；减少透明时由样式规则覆盖为 none。 */
   --glass-backdrop-filter: blur(var(--glass-blur-radius))
