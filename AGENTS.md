@@ -156,9 +156,10 @@ stores -> services
   自定义状态，使 M3E 形变与新拟物内凹处于同一生命周期。浅色模式必须单独减弱
   按键受光、暗影和扩散范围，不得直接沿用深色模式的长尾阴影强度。系统窗口按钮
   保持平面。
-- 新拟物只适用于 `BaseButton`、代表普通操作的图标按键和状态页服务板。其他卡片、
-  面板、列表、dialog、导航项、tabs、segmented control、开关和输入框不得添加新拟物
-  凸起、凹槽或 pressed 外观，继续使用 M3E 颜色、玻璃表面、边框和状态层。
+- 新拟物只适用于 `BaseButton`、代表普通操作的图标按键、状态页服务板和其下的
+  生效引擎/插件卡。其他卡片、面板、列表、dialog、导航项、tabs、segmented control、
+  开关和输入框不得添加新拟物凸起、凹槽或 pressed 外观，继续使用 M3E 颜色、玻璃表面、
+  边框和状态层。
 - 页面不得直接调用 `jobClient`、桌面任务接口或原始
   `jobs.execute` / `jobs.stream`。
 - ASG 命令应放入 `src/services/asg/*`，页面通过 `useAsgServices` 或功能组合式函数

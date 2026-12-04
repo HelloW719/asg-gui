@@ -601,7 +601,8 @@ test("uses the shared shape scale across feature surfaces", async ({ page }) => 
 
   await expectRadius(".service-board", "24px");
   await expectRadius(".service-card", "0px");
-  await expectRadius(".service-card__icon", "14px");
+  await expectRadius(".inventory-board", "18px");
+  await expectRadius(".inventory-item", "999px");
 
   await page.getByRole("link", { name: "检索" }).click();
   await expect(page.getByRole("heading", { name: "检索与抓取" })).toBeVisible();
@@ -640,8 +641,8 @@ test("keeps operational text readable and progressive at minimum width", async (
 
   const fontSizes = await page.evaluate(() =>
     [
-      ".service-card__meta dt",
-      ".service-card__meta dd",
+      ".service-card__title",
+      ".service-card__latency > span",
     ].map((selector) =>
       Number.parseFloat(
         getComputedStyle(document.querySelector<HTMLElement>(selector)!).fontSize,
@@ -651,20 +652,19 @@ test("keeps operational text readable and progressive at minimum width", async (
   expect(Math.min(...fontSizes)).toBeGreaterThanOrEqual(12);
 
   const deckColumns = await page
-    .locator(".status-deck")
+    .locator(".service-grid")
     .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" "));
-  await expect(page.locator(".status-rail")).toBeVisible();
+  expect(deckColumns).toHaveLength(3);
+  await expect(page.locator(".inventory-grid")).toBeVisible();
 
   if (test.info().project.name === "minimum-window") {
     await expect(page.locator(".nav-item__copy").first()).toBeHidden();
-    expect(deckColumns).toHaveLength(1);
     expect(
       await page.getByText("FlareSolverr", { exact: true }).evaluate(
         (element) => element.scrollWidth <= element.clientWidth,
       ),
     ).toBe(true);
   } else {
-    expect(deckColumns).toHaveLength(2);
     await expect(page.locator(".nav-item--active .nav-item__copy small")).toBeVisible();
     await expect(
       page.locator(".nav-item:not(.nav-item--active) .nav-item__copy small").first(),
@@ -682,9 +682,9 @@ test.describe("dashboard fixture", () => {
     await page.addInitScript({ path: "tests/e2e/tauri-mock.js" });
     await page.goto("/");
     await expect(page.locator(".dashboard-page")).toBeVisible();
-    await expect(page.getByText("Gateway", { exact: true })).toBeVisible();
-    await expect(page.getByText("SearXNG", { exact: true })).toBeVisible();
-    await expect(page.getByText("FlareSolverr", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gateway", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "SearXNG", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "FlareSolverr", exact: true })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "任务运行中" })).toBeHidden();
     await expect(page.locator("m3e-theme")).toHaveCount(1);
     await expect(page.locator(".tactical-plane")).toHaveCount(0);
@@ -709,6 +709,14 @@ test.describe("dashboard fixture", () => {
       .toBe("expressive");
     await expect(page.locator("m3e-card.service-board")).toHaveCount(1);
     await expect(page.locator(".service-board .service-card")).toHaveCount(3);
+    await expect(
+      page.getByRole("heading", { name: "ENGINES" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "PLUGINS" }),
+    ).toBeVisible();
+    await expect(page.getByText("bilibili", { exact: true })).toBeVisible();
+    await expect(page.getByText("Example V2", { exact: true })).toBeVisible();
     expect(await page.locator("m3e-button").count()).toBeGreaterThan(0);
     await expect(page.locator("m3e-card.service-board")).toHaveCSS(
       "backdrop-filter",
